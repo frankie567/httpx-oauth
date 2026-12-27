@@ -126,3 +126,14 @@ def test_okta_oauth2():
     assert client.revoke_token_endpoint == f"https://{OKTA_DOMAIN}/oauth2/v1/revoke"
     assert client.base_scopes == ["openid", "email"]
     assert client.name == "okta"
+
+
+@respx.mock
+def test_okta_custom_auth_server():
+    respx.get(
+        f"https://{OKTA_DOMAIN}/oauth2/default/.well-known/openid-configuration"
+    ).mock(return_value=Response(200, json=openid_configuration_response))
+    client = OktaOAuth2(
+        "CLIENT_ID", "CLIENT_SECRET", OKTA_DOMAIN, auth_server_id="default"
+    )
+    assert client.authorize_endpoint == f"https://{OKTA_DOMAIN}/oauth2/v1/authorize"
